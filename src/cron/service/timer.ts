@@ -56,6 +56,9 @@ export async function runDueJobs(state: CronServiceState) {
     if (!j.enabled) {
       return false;
     }
+    if (!j.state) {
+      return false;
+    }
     if (typeof j.state.runningAtMs === "number") {
       return false;
     }
@@ -73,6 +76,11 @@ export async function executeJob(
   nowMs: number,
   opts: { forced: boolean },
 ) {
+  // Initialize state if missing (defensive programming)
+  if (!job.state) {
+    job.state = {};
+  }
+
   const startedAt = state.deps.nowMs();
   job.state.runningAtMs = startedAt;
   job.state.lastError = undefined;
